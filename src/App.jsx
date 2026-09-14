@@ -879,7 +879,7 @@ export default function App() {
       tag: 'Official Counseling Office',
       address: '2nd Floor, 85/A, Saleh Nur Bhaban, Chatteshwari Road, Chattogram, Chattogram 4203',
       phone: '+8801805758888',
-      email: 'info@mystudybuddy.com',
+      email: 'info@studybuddybd.com',
       hours: 'Saturday – Thursday: 11:00 AM – 7:00 PM',
       image: '/chattogram-office.webp',
     },
@@ -1592,7 +1592,7 @@ export default function App() {
                   </div>
                   <div className="sb-office-meta-item">
                     <span aria-hidden="true">✉️</span>
-                    <span><strong>Email:</strong> info@mystudybuddy.com</span>
+                    <span><strong>Email:</strong> info@studybuddybd.com</span>
                   </div>
                   <div className="sb-office-meta-item">
                     <span aria-hidden="true">⏰</span>
@@ -1837,7 +1837,7 @@ export default function App() {
               <h5>Direct Contact</h5>
               <a href="tel:+8801805758888">Hotline: +8801805758888</a>
               <a href="https://wa.me/8801805758888" target="_blank" rel="noopener noreferrer">WhatsApp: +8801805758888</a>
-              <a href="mailto:info@mystudybuddy.com">info@mystudybuddy.com</a>
+              <a href="mailto:info@studybuddybd.com">info@studybuddybd.com</a>
               <span style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: '1.4', marginTop: '6px', display: 'block' }}>
                 📍 2nd Floor, 85/A, Saleh Nur Bhaban, Chatteshwari Road, Chattogram 4203
               </span>
