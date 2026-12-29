@@ -189,24 +189,41 @@ export default function App() {
     };
   }, []);
 
-  // Check MERN Backend API Health on Load
+  const apiBaseUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
+  const web3FormsKey = import.meta.env.VITE_WEB3FORMS_KEY || '';
+
+  // Check Backend / Form Endpoint Status on Load
   useEffect(() => {
-    fetch('http://localhost:5000/api/health')
+    if (web3FormsKey) {
+      setApiStatus('Counseling Desk Online (Email & WhatsApp)');
+      return;
+    }
+
+    if (!apiBaseUrl) {
+      setApiStatus('Direct WhatsApp & Email Counseling Active');
+      return;
+    }
+
+    fetch(`${apiBaseUrl}/api/health`)
       .then((res) => res.json())
       .then((data) => {
         setApiStatus(`MERN Stack API: ${data.database}`);
       })
       .catch(() => {
-        setApiStatus('MERN Backend API Standby (Port 5000)');
+        setApiStatus(
+          import.meta.env.DEV
+            ? 'MERN Backend API Standby (Port 5000)'
+            : 'Direct WhatsApp & Email Counseling Active'
+        );
       });
-  }, []);
+  }, [apiBaseUrl, web3FormsKey]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // MERN Stack API Counseling Request Submission
+  // Counseling Request Submission (Web3Forms, MERN API, or WhatsApp fallback)
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.phone) {
@@ -217,21 +234,48 @@ export default function App() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/counseling', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      const result = await response.json();
-      if (result.success) {
+      if (web3FormsKey) {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            subject: `New Study Buddy Counseling Request: ${formData.name}`,
+            from_name: 'Study Buddy Website',
+            ...formData,
+          }),
+        });
+        const result = await response.json();
+        if (!result.success) {
+          throw new Error(result.message || 'Submission failed');
+        }
         setSubmitted(true);
-      } else {
-        setSubmitted(true);
+        return;
       }
-    } catch (err) {
-      console.log('MERN API Submission fallback mode:', err);
+
+      if (apiBaseUrl) {
+        const response = await fetch(`${apiBaseUrl}/api/counseling`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+        const result = await response.json();
+        if (!result.success) {
+          throw new Error(result.error || 'Submission failed');
+        }
+        setSubmitted(true);
+        return;
+      }
+
+      // If no backend/form key is configured in production, route to WhatsApp directly
+      const whatsappText = encodeURIComponent(
+        `Hi Study Buddy! My name is ${formData.name}.\nPhone: ${formData.phone}\nEmail: ${formData.email}\nDestination: ${formData.destination || 'Not selected'}\nQuestions: ${formData.questions}`
+      );
+      window.open(`https://wa.me/8801805758888?text=${whatsappText}`, '_blank', 'noopener,noreferrer');
       setSubmitted(true);
+    } catch (err) {
+      console.error('Counseling submission error:', err);
+      alert('Could not submit online right now. Please message us directly on WhatsApp (+8801805758888).');
     } finally {
       setLoading(false);
     }
